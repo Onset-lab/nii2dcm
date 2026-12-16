@@ -1,14 +1,27 @@
-# Use the official Python image as the base image
-FROM scilus/scilus:1.6.0
+# Build stage: git is only needed to install nii2dcm
+FROM python:3.10-slim-bookworm AS builder
+
+ARG NII2DCM_REVISION=0.2.3
+
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:${PATH}"
+
+RUN pip install --no-cache-dir dcm2bids==3.2.0 \
+    "git+https://github.com/onset-lab/nii2dcm.git@${NII2DCM_REVISION}"
+
+# Runtime stage
+FROM python:3.10-slim-bookworm
 
 LABEL maintainer="Onset-Lab"
 
-ENV NII2DCM_REVISION=0.2.0
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        dcm2niix dcmtk pigz procps unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:${PATH}"
 
 WORKDIR /
-RUN apt-get update && apt-get -y install git unzip dcm2niix dcmtk
-RUN pip install dcm2bids
-
-# Install nii2dcm
-RUN python3 -m pip install --upgrade pip && \
-    pip install git+https://github.com/onset-lab/nii2dcm.git@${NII2DCM_REVISION}

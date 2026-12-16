@@ -121,10 +121,8 @@ def transfer_custom_dicom_tags(
     if StudyDescription:
         dcm.ds.StudyTime = dcm.ds.SeriesTime
         dcm.ds.StudyDate = dcm.ds.SeriesDate
-    dcm.ds.StudyDescription = (
-        StudyDescription if StudyDescription else dcm.ds.StudyDescription
-    )
-    dcm.ds.SeriesDescription = (
-        SeriesDescription if SeriesDescription else dcm.ds.SeriesDescription
-    )
-    dcm.ds.ProtocolName = ProtocolName if ProtocolName else dcm.ds.ProtocolName
+        dcm.ds.StudyDescription = StudyDescription
+    if SeriesDescription:
+        dcm.ds.SeriesDescription = SeriesDescription
+    if ProtocolName:
+        dcm.ds.ProtocolName = ProtocolName

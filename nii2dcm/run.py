@@ -2,6 +2,7 @@
 nii2dcm runner
 """
 
+from os import PathLike
 from os.path import abspath
 
 import nibabel as nib
@@ -30,11 +31,20 @@ def run_nii2dcm(
     """
     Execute NIfTI to DICOM conversion
 
-    :param input_nii_path: input .nii/.nii.gz file
+    :param input_nii_path: input .nii/.nii.gz file, or list of files
     :param output_dcm_path: output DICOM directory
     :param dicom_type: specified by user on command-line
     :param ref_dicom: reference DICOM file for transferring Attributes
+    :param series_description: Series Description, or list with one per input file
     """
+
+    # accept a single file / description as well as lists
+    if isinstance(input_nii_path, (str, PathLike)):
+        input_nii_path = [input_nii_path]
+    if series_description is None:
+        series_description = [None] * len(input_nii_path)
+    elif isinstance(series_description, str):
+        series_description = [series_description]
 
     # load NIfTI
     counter = 0
